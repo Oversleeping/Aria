@@ -43,26 +43,26 @@ jobs:
 
       - name: Publish the package on n015.top
         env:
-          DEPLOY_KEY: ${{ secrets.NEOMUSIC_BLOG_KEY }}
+          DEPLOY_KEY: ${{ secrets.ARIA_BLOG_KEY }}
           GH_TOKEN: ${{ github.token }}
         run: |
           if [[ -z "$DEPLOY_KEY" ]]; then
-            echo "::error::缺少 Actions secret NEOMUSIC_BLOG_KEY"
+            echo "::error::缺少 Actions secret ARIA_BLOG_KEY"
             exit 1
           fi
           install -m 700 -d ~/.ssh
-          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/neomusic
-          chmod 600 ~/.ssh/neomusic
+          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/aria
+          chmod 600 ~/.ssh/aria
           printf '%s\n' 'n015.top ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBhZA+79dAGqkvQjrVjdZI//7h83DsTUjd89Bi+xVQjP' >> ~/.ssh/known_hosts
           ipa=$(mktemp)
-          gh release download "$TAG" --pattern 'NeoMusic-*-unsigned.ipa' --output "$ipa" --clobber
+          gh release download "$TAG" --pattern 'Aria-*-unsigned.ipa' --output "$ipa" --clobber
           upload() {
             local payload
             payload=$(mktemp)
             cat > "$payload"
             local attempt
             for attempt in 1 2 3; do
-              if timeout 600 ssh -i ~/.ssh/neomusic \
+              if timeout 600 ssh -i ~/.ssh/aria \
                 -o IdentitiesOnly=yes \
                 -o ConnectTimeout=30 \
                 -o ServerAliveInterval=15 \
@@ -80,7 +80,7 @@ jobs:
             return 1
           }
           upload put-ipa "$TAG" < "$ipa"
-          upload put-icon < NeoMusic/Resources/AccountAssets.xcassets/NeoMusicAppIcon.imageset/icon-light.png
+          upload put-icon < Aria/Resources/AccountAssets.xcassets/AriaAppIcon.imageset/icon-light.png
           upload put-json < sidestore/apps.json
 
       - name: Commit the source on main

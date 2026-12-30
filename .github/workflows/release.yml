@@ -30,7 +30,7 @@ jobs:
       - name: Upload package
         uses: actions/upload-artifact@v7
         with:
-          name: NeoMusic-${{ steps.package.outputs.tag }}-unsigned
+          name: Aria-${{ steps.package.outputs.tag }}-unsigned
           path: |
             dist/*.ipa
             dist/SHA256SUMS.txt
@@ -48,14 +48,14 @@ jobs:
               exit 1
             fi
             gh release upload "$TAG" dist/*.ipa dist/SHA256SUMS.txt --clobber
-            gh release edit "$TAG" --draft --title "NeoMusic $TAG"
+            gh release edit "$TAG" --draft --title "Aria $TAG"
           else
             if [[ "${release%%$'\n'*}" != HTTP/*" 404 "* ]]; then
               echo "读取 Release 状态失败，停止更新。" >&2
               exit 1
             fi
             gh release create "$TAG" dist/*.ipa dist/SHA256SUMS.txt \
-              --draft --verify-tag --title "NeoMusic $TAG" --generate-notes
+              --draft --verify-tag --title "Aria $TAG" --generate-notes
           fi
       - name: Upload build log
         if: failure()

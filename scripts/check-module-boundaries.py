@@ -29,7 +29,7 @@ def imported_modules(relative: Path, text: str):
             yield module
         elif header in C_STANDARD_HEADERS:
             continue
-        elif delimiter == '"' and (local := (ROOT / relative.parent / header).resolve()).is_relative_to(ROOT / "NeoMusic") and local.is_file():
+        elif delimiter == '"' and (local := (ROOT / relative.parent / header).resolve()).is_relative_to(ROOT / "Aria") and local.is_file():
             continue
         else:
             yield header.split("/", 1)[0].removesuffix(".h")
@@ -37,11 +37,11 @@ def imported_modules(relative: Path, text: str):
 
 def check_source(relative: Path, text: str) -> list[str]:
     errors = []
-    netease = relative.is_relative_to("NeoMusic/Core/Netease")
-    account_ui = relative.is_relative_to("NeoMusic/Features/Account")
-    app = relative.is_relative_to("NeoMusic/App")
-    feature = relative.is_relative_to("NeoMusic/Features")
-    player = relative.is_relative_to("NeoMusic/Features/Player")
+    netease = relative.is_relative_to("Aria/Core/Netease")
+    account_ui = relative.is_relative_to("Aria/Features/Account")
+    app = relative.is_relative_to("Aria/App")
+    feature = relative.is_relative_to("Aria/Features")
+    player = relative.is_relative_to("Aria/Features/Player")
     if relative.suffix == ".metal" and not player:
         errors.append("player shaders belong in Features/Player")
     if "Modules" in relative.parts:
@@ -50,33 +50,33 @@ def check_source(relative: Path, text: str) -> list[str]:
         errors.append("features must receive library dependencies from App assembly")
     for module in imported_modules(relative, text):
         allowed = module in (NETEASE_IMPORTS if netease else COMMON_IMPORTS)
-        allowed |= relative == Path("NeoMusic/Core/Playback/AutoMix/AutoMixAudioAnalyzer.swift") and module == "CoreML"
-        allowed |= relative == Path("NeoMusic/Core/Playback/AutoMix/BeatNetFeatureExtractor.swift") and module == "Accelerate"
-        allowed |= relative == Path("NeoMusic/Core/Playback/AudioSpectrumAnalyzer.m") and module in {"Accelerate", "MediaToolbox"}
+        allowed |= relative == Path("Aria/Core/Playback/AutoMix/AutoMixAudioAnalyzer.swift") and module == "CoreML"
+        allowed |= relative == Path("Aria/Core/Playback/AutoMix/BeatNetFeatureExtractor.swift") and module == "Accelerate"
+        allowed |= relative == Path("Aria/Core/Playback/AudioSpectrumAnalyzer.m") and module in {"Accelerate", "MediaToolbox"}
         allowed |= player and relative.suffix == ".metal" and module == "metal_stdlib"
         allowed |= player and module in PLAYER_IMPORTS
         allowed |= account_ui and module == "WebKit"
-        allowed |= relative == Path("NeoMusic/Core/Netease/NeteaseMusicStore.swift") and module == "Network"
-        allowed |= relative == Path("NeoMusic/Core/Netease/NeteaseArtworkCache.swift") and module == "Nuke"
+        allowed |= relative == Path("Aria/Core/Netease/NeteaseMusicStore.swift") and module == "Network"
+        allowed |= relative == Path("Aria/Core/Netease/NeteaseArtworkCache.swift") and module == "Nuke"
         allowed |= relative in {
-            Path("NeoMusic/Core/Netease/NeteasePageCache.swift"),
-            Path("NeoMusic/Core/Library/LocalTrackSQLiteStore.swift"),
+            Path("Aria/Core/Netease/NeteasePageCache.swift"),
+            Path("Aria/Core/Library/LocalTrackSQLiteStore.swift"),
         } and module == "SQLite3"
-        allowed |= relative == Path("NeoMusic/Core/Playback/StreamingPlaybackDeck.swift") and module == "FFmpegAudio"
-        allowed |= relative == Path("NeoMusic/Core/PerformanceDiagnostics.swift") and module in {"os", "OSLog"}
-        allowed |= relative == Path("NeoMusic/Core/LocalMusic/DownloadedAudioTags.swift") and module == "AudioTagBridge"
+        allowed |= relative == Path("Aria/Core/Playback/StreamingPlaybackDeck.swift") and module == "FFmpegAudio"
+        allowed |= relative == Path("Aria/Core/PerformanceDiagnostics.swift") and module in {"os", "OSLog"}
+        allowed |= relative == Path("Aria/Core/LocalMusic/DownloadedAudioTags.swift") and module == "AudioTagBridge"
         allowed |= (app or player) and module in {"FrontAM", "FrontAMPlayer", "FrontAMCore"}
         allowed |= player and module == "FrontAMPopup"
         allowed |= (app or feature) and module == "FrontAMNavigation"
         allowed |= (app or feature) and module == "FrontAMPages"
         allowed |= relative in {
-            Path("NeoMusic/Core/Library/AlbumArtworkBackdropPreparer.swift"),
-            Path("NeoMusic/Core/Library/LocalArtworkImages.swift"),
-            Path("NeoMusic/Core/Library/LibrarySongSource.swift"),
+            Path("Aria/Core/Library/AlbumArtworkBackdropPreparer.swift"),
+            Path("Aria/Core/Library/LocalArtworkImages.swift"),
+            Path("Aria/Core/Library/LibrarySongSource.swift"),
         } and module == "FrontAMCore"
-        allowed |= relative == Path("NeoMusic/Core/Library/LibrarySongSource.swift") and module == "FrontAMPages"
-        allowed |= relative == Path("NeoMusic/App/NowPlayingWidgetCoordinator.swift") and module == "WidgetKit"
-        allowed |= relative == Path("NeoMusic/App/RadarPlaylistArtwork.swift") and module == "Synchronization"
+        allowed |= relative == Path("Aria/Core/Library/LibrarySongSource.swift") and module == "FrontAMPages"
+        allowed |= relative == Path("Aria/App/NowPlayingWidgetCoordinator.swift") and module == "WidgetKit"
+        allowed |= relative == Path("Aria/App/RadarPlaylistArtwork.swift") and module == "Synchronization"
         if not allowed:
             errors.append(f"import {module} is outside this source's dependency boundary")
     type_text = re.sub(r'"[A-Za-z_][\w./-]*"', '""', text)
@@ -84,7 +84,7 @@ def check_source(relative: Path, text: str) -> list[str]:
         errors.append("NetEase types belong in Core/Netease, Features/Account or App assembly")
     if not netease and re.search(r"\b(?:HTTPCookieStorage|SecItem\w+|CommonCrypto)\b", text):
         errors.append("account transport and credentials belong in Core/Netease")
-    release_service = relative == Path("NeoMusic/Core/AppReleaseService.swift")
+    release_service = relative == Path("Aria/Core/AppReleaseService.swift")
     if not (netease or release_service) and re.search(r"\b(?:URLSession|NSURLSession)\b", text):
         errors.append("account transport and credentials belong in Core/Netease")
     if not (netease or account_ui or release_service) and re.search(r"\b(?:URLRequest|HTTPCookie|WKWebView|WKWebsiteDataStore|WebPage)\b", text):
@@ -99,12 +99,12 @@ def check_source(relative: Path, text: str) -> list[str]:
 
 
 def main() -> int:
-    sources = sorted(path for path in (ROOT / "NeoMusic").rglob("*")
+    sources = sorted(path for path in (ROOT / "Aria").rglob("*")
                      if path.is_file() and path.suffix.lower() in SOURCE_EXTENSIONS)
     errors = [error for source in sources
               for error in check_source(source.relative_to(ROOT), source.read_text())]
     if not sources:
-        errors.append("No sources found in NeoMusic")
+        errors.append("No sources found in Aria")
     if errors:
         print("\n".join(errors), file=sys.stderr)
         return 1

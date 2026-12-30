@@ -8,6 +8,6 @@ under the LGPL-2.1 / MPL dual license; see `COPYING.LGPL` and `COPYING.MPL`.
 The bundled utfcpp code uses the Boost Software License 1.0 (see `UTFCPP-LICENSE`).
 
 The package manifest (`Package.swift`) and MP3/FLAC bridge
-(`Sources/AudioTagBridge/AudioTagBridge.mm`) are NeoMusic code. The bridge's tag and
+(`Sources/AudioTagBridge/AudioTagBridge.mm`) are Aria code. The bridge's tag and
 cover operations are adapted from NeoDizzy (GPL-3.0), limited to download
 finalization. It does not decode or re-encode audio.

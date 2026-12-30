@@ -46,7 +46,7 @@ def baseline_report(packages: Path) -> None:
         lines = notice.read_text(encoding="utf-8").splitlines()
         package = notice.parent.name
         references = re.findall(r"`([^`]+)`", "\n".join(lines))
-        baseline = [line for line in lines if line.startswith(("Source:", "Version:", "NeoMusic trial baseline:"))]
+        baseline = [line for line in lines if line.startswith(("Source:", "Version:", "Aria trial baseline:"))]
         if package == "FFmpegAudio":
             paths = [item for item in references if item.startswith(("Sources/", "Tests/")) or item in {"Package.swift", "Package.resolved"}]
         else:

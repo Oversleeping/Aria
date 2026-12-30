@@ -2,7 +2,7 @@ name: Module boundaries and vendor notices
 on:
   pull_request:
     paths:
-      - 'NeoMusic/**'
+      - 'Aria/**'
       - 'Packages/**'
       - 'scripts/check-*.py'
       - '.github/workflows/boundaries.yml'

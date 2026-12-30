@@ -1,4 +1,4 @@
-name: NeoMusic
+name: Aria
 options:
   bundleIdPrefix: com.elsterlee
   deploymentTarget:
@@ -11,6 +11,9 @@ configFiles:
 settings:
   base:
     SWIFT_VERSION: "6.0"
+  configs:
+    Debug:
+      ENABLE_TESTABILITY: YES
 packages:
   FrontAM:
     url: https://github.com/Fab1e2000/FrontAM.git
@@ -29,11 +32,11 @@ packages:
     url: https://github.com/LeoNatan/LNSystemMarqueeLabel
     exactVersion: 0.1.2
 targets:
-  NeoMusic:
+  Aria:
     type: application
     platform: iOS
     sources:
-      - path: NeoMusic
+      - path: Aria
         excludes:
           - "*.entitlements"
     dependencies:
@@ -52,11 +55,13 @@ targets:
         product: FrontAMPages
       - package: Nuke
         product: Nuke
-      - target: NeoMusicWidget
+      - target: AriaWidget
         embed: true
+        platformFilter: iOS
     info:
-      path: NeoMusic/Info.plist
+      path: Aria/Info.plist
       properties:
+        CFBundleName: Aria
         CADisableMinimumFrameDurationOnPhone: true
         UILaunchScreen:
           UIImageName: LaunchBars
@@ -75,64 +80,73 @@ targets:
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
     settings:
       base:
-        ASSETCATALOG_COMPILER_APPICON_NAME: NeoMusicIcon
-        PRODUCT_BUNDLE_IDENTIFIER: com.elsterlee.NeoMusic
-        CODE_SIGN_ENTITLEMENTS: NeoMusic/NeoMusic.entitlements
+        ASSETCATALOG_COMPILER_APPICON_NAME: AriaIcon
+        PRODUCT_BUNDLE_IDENTIFIER: com.elsterlee.Aria
+        PRODUCT_NAME: "$(TARGET_NAME)"
+        "LD_RUNPATH_SEARCH_PATHS[sdk=iphoneos*]": "$(inherited) @executable_path/Frameworks"
+        "LD_RUNPATH_SEARCH_PATHS[sdk=iphonesimulator*]": "$(inherited) @executable_path/Frameworks"
+        CODE_SIGN_ENTITLEMENTS: Aria/Aria.entitlements
         GENERATE_INFOPLIST_FILE: YES
-        INFOPLIST_KEY_CFBundleDisplayName: NeoMusic
+        INFOPLIST_KEY_CFBundleDisplayName: Aria
         INFOPLIST_KEY_NSCameraUsageDescription: 拍摄照片作为播放列表封面。
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: NO
         MARKETING_VERSION: 0.3.2
         CURRENT_PROJECT_VERSION: 1
         TARGETED_DEVICE_FAMILY: "1,2"
-        SWIFT_OBJC_BRIDGING_HEADER: NeoMusic/NeoMusic-Bridging-Header.h
-  NeoMusicWidget:
+        SUPPORTS_MACCATALYST: YES
+        DERIVE_MACCATALYST_PRODUCT_BUNDLE_IDENTIFIER: NO
+        "CODE_SIGN_ENTITLEMENTS[sdk=macosx*]": Aria/Aria-Catalyst.entitlements
+        SWIFT_OBJC_BRIDGING_HEADER: Aria/Aria-Bridging-Header.h
+  AriaWidget:
     type: app-extension
     platform: iOS
     sources:
-      - path: NeoMusicWidget
+      - path: AriaWidget
         excludes:
           - "*.entitlements"
-      - path: NeoMusic/Core/Widget/NowPlayingWidgetSnapshot.swift
+      - path: Aria/Core/Widget/NowPlayingWidgetSnapshot.swift
     info:
-      path: NeoMusicWidget/Info.plist
+      path: AriaWidget/Info.plist
       properties:
-        CFBundleDisplayName: NeoMusic
+        CFBundleDisplayName: Aria
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.elsterlee.NeoMusic.Widget
-        CODE_SIGN_ENTITLEMENTS: NeoMusicWidget/NeoMusicWidget.entitlements
+        PRODUCT_NAME: "$(TARGET_NAME)"
+        PRODUCT_BUNDLE_IDENTIFIER: com.elsterlee.Aria.Widget
+        LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks"
+        CODE_SIGN_ENTITLEMENTS: AriaWidget/AriaWidget.entitlements
         GENERATE_INFOPLIST_FILE: YES
         APPLICATION_EXTENSION_API_ONLY: YES
         SKIP_INSTALL: YES
         MARKETING_VERSION: 0.3.2
         CURRENT_PROJECT_VERSION: 1
         TARGETED_DEVICE_FAMILY: "1,2"
-  NeoMusicTests:
+  AriaTests:
     type: bundle.unit-test
     platform: iOS
     sources:
-      - path: NeoMusicTests
+      - path: AriaTests
     dependencies:
-      - target: NeoMusic
+      - target: Aria
     settings:
       base:
+        PRODUCT_NAME: "$(TARGET_NAME)"
         GENERATE_INFOPLIST_FILE: YES
         TARGETED_DEVICE_FAMILY: "1,2"
 
 schemes:
-  NeoMusic:
+  Aria:
     build:
       targets:
-        NeoMusic: all
+        Aria: all
     test:
       language: zh-Hans
       targets:
-        - NeoMusicTests
+        - AriaTests
     run:
       config: Debug
     archive:

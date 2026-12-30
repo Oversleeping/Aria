@@ -1,5 +1,6 @@
 import AVFoundation
 import CFFmpegAudio
+import CoreAudio
 import Foundation
 
 public enum FFmpegPlayerState: Equatable, Sendable {
@@ -353,7 +354,7 @@ public final class FFmpegStreamPlayer: @unchecked Sendable {
         let thread = Thread { [weak self] in
             self?.runDecodeLoop(sessionID: sessionID, decoder: sendableDec.raw, source: source, initialPosition: startPos)
         }
-        thread.name = "com.neomusic.ffmpeg.decode"
+        thread.name = "com.aria.ffmpeg.decode"
         // The buffered decoder waits on the control thread for seeks and space.
         // Match its QoS without changing the audio render callback.
         thread.qualityOfService = .default

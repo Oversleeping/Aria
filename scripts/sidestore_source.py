@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Write sidestore/apps.json for one published NeoMusic release.
+"""Write sidestore/apps.json for one published Aria release.
 
 SideStore and AltStore read this file from a stable URL. The download address
 only works after the GitHub Release is public, so drafts must not be recorded.
@@ -15,10 +15,10 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-REPOSITORY = "Fab1e2000/NeoMusic"
-SOURCE_URL = "https://n015.top/neomusic/apps.json"
-BUNDLE_IDENTIFIER = "com.elsterlee.NeoMusic"
-ICON_URL = "https://n015.top/neomusic/icon.png"
+REPOSITORY = "Fab1e2000/Aria"
+SOURCE_URL = "https://n015.top/aria/apps.json"
+BUNDLE_IDENTIFIER = "com.elsterlee.Aria"
+ICON_URL = "https://n015.top/aria/icon.png"
 TINT_COLOR = "E53757"
 SUBTITLE = "第三方云音乐客户端"
 APP_DESCRIPTION = (
@@ -32,7 +32,7 @@ SHA256_PATTERN = re.compile(r"^[0-9a-f]{64}$")
 
 def release_permissions(tag):
     result = subprocess.run(
-        ["git", "show", f"refs/tags/{tag}:NeoMusic/Info.plist"],
+        ["git", "show", f"refs/tags/{tag}:Aria/Info.plist"],
         cwd=ROOT,
         capture_output=True,
     )
@@ -93,7 +93,7 @@ def build_source(tag, size, published_at, notes, sha256=None, min_os_version=Non
             raise ValueError(f"SHA-256 须为 64 位十六进制字符串，收到 {sha256}")
 
     version = match.group(1)
-    download_url = f"https://n015.top/neomusic/NeoMusic-{tag}-unsigned.ipa"
+    download_url = f"https://n015.top/aria/Aria-{tag}-unsigned.ipa"
     description = changelog(notes)
     if min_os_version is None:
         min_os_version = release_min_os_version(tag)
@@ -111,12 +111,12 @@ def build_source(tag, size, published_at, notes, sha256=None, min_os_version=Non
         version_entry["sha256"] = sha256
 
     return {
-        "name": "NeoMusic",
-        "identifier": "com.elsterlee.NeoMusic.source",
+        "name": "Aria",
+        "identifier": "com.elsterlee.Aria.source",
         "sourceURL": SOURCE_URL,
         "apps": [
             {
-                "name": "NeoMusic",
+                "name": "Aria",
                 "bundleIdentifier": BUNDLE_IDENTIFIER,
                 "developerName": "Elster Lee",
                 "subtitle": SUBTITLE,
@@ -154,7 +154,7 @@ def github_release(tag):
     payload = json.loads(result.stdout)
     if payload["isDraft"]:
         raise ValueError(f"{tag} 仍是草稿，安装包还不能公开下载")
-    name = f"NeoMusic-{tag}-unsigned.ipa"
+    name = f"Aria-{tag}-unsigned.ipa"
     matches = [item for item in payload["assets"] if item.get("name") == name]
     if len(matches) != 1:
         raise ValueError(f"找不到唯一的 {name}")
@@ -165,7 +165,7 @@ def github_release(tag):
 
 
 def dist_ipa_info(tag):
-    ipa_path = ROOT / "dist" / f"NeoMusic-{tag}-unsigned.ipa"
+    ipa_path = ROOT / "dist" / f"Aria-{tag}-unsigned.ipa"
     if not ipa_path.is_file():
         raise ValueError(f"找不到本地构建包 {ipa_path.relative_to(ROOT)}")
     size = ipa_path.stat().st_size
@@ -200,7 +200,7 @@ def write_source(tag, size, published_at, output, notes=None, notes_file=None, s
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description="写入 NeoMusic SideStore 软件源")
+    parser = argparse.ArgumentParser(description="写入 Aria SideStore 软件源")
     parser.add_argument("--tag", required=True, help="已公开的版本标签，例如 v0.3.1")
     parser.add_argument(
         "--from-github",
@@ -210,7 +210,7 @@ def main(argv=None):
     parser.add_argument(
         "--from-dist",
         action="store_true",
-        help="从本地 dist/NeoMusic-<tag>-unsigned.ipa 读取大小和 SHA-256",
+        help="从本地 dist/Aria-<tag>-unsigned.ipa 读取大小和 SHA-256",
     )
     parser.add_argument("--size", type=int, help="IPA 的字节数")
     parser.add_argument("--published-at", help="Release 的 UTC 发布时间")
