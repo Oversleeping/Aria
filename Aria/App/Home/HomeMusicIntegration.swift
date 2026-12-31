@@ -760,10 +760,12 @@ import SwiftUI
               owner == effectiveOwnerID.map(String.init),
               let detail = home.cachedDetail(id: number) else { return }
         if let radar = RadarPlaylistTheme.match(title: detail.playlist.title, creator: detail.playlist.creator, category: home.officialPlaylistCategory(id: number)) {
-            feedPlaylistCovers.update(playlist: number, remote: nil,
-                                      session: home.sessionRevision, cover: RadarPlaylistArtworkStore.cardArtwork(for: radar))
-            heroPlaylistCovers.update(playlist: number, remote: nil,
-                                      session: home.sessionRevision, cover: RadarPlaylistArtworkStore.cardArtwork(for: radar))
+            let resolvedRemote = home.resolvedPlaylistArtworkURL(id: number, detail: detail)
+            let cover = resolvedRemote.map { artwork($0) } ?? RadarPlaylistArtworkStore.cardArtwork(for: radar)
+            feedPlaylistCovers.update(playlist: number, remote: resolvedRemote,
+                                      session: home.sessionRevision, cover: cover)
+            heroPlaylistCovers.update(playlist: number, remote: resolvedRemote,
+                                      session: home.sessionRevision, cover: cover)
         } else {
             let resolvedRemote = home.resolvedPlaylistArtworkURL(id: number, detail: detail)
             feedPlaylistCovers.update(playlist: number, remote: resolvedRemote,

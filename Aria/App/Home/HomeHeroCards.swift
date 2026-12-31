@@ -119,7 +119,7 @@ struct HeroCardShell<Background: View>: View {
                     .contentShape(.rect(cornerRadius: DesignTokens.Radius.heroCard))
                     .shadow(color: .black.opacity(0.18), radius: 16, x: 0, y: 12)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(HomePlaybackHeroButtonStyle())
         } else {
             Button(action: action) {
                 cardSurface(fixedHeight: false)
@@ -193,7 +193,11 @@ struct HeroCardShell<Background: View>: View {
 
 private struct HomePlaybackHeroButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label.contentShape(.rect(cornerRadius: DesignTokens.Radius.heroCard))
+        configuration.label
+            .contentShape(.rect(cornerRadius: DesignTokens.Radius.heroCard))
+            .scaleEffect(configuration.isPressed ? 0.965 : 1)
+            .brightness(configuration.isPressed ? -0.035 : 0)
+            .animation(.snappy(duration: 0.2, extraBounce: 0.04), value: configuration.isPressed)
     }
 }
 

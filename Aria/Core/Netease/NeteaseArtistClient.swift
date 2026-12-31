@@ -50,6 +50,17 @@ extension NeteaseMusicClient {
         let response: Response = try await read("/api/v1/artist/\(id)", [:], credential)
         return .init(artist: response.artist.model, biography: response.artist.briefDesc ?? "", songs: response.hotSongs.map(\.model))
     }
+    @concurrent func artistSongs(id: Int64, credential: NeteaseCredential?) async throws -> [NeteaseMusicSong] {
+        struct Response: Decodable {
+            let songs: NeteaseSongPayload.LossyList<NeteaseSongPayload.Home>?
+            let more: Bool?
+        }
+        return try await NeteasePagination.collect(id: \.id) { offset in
+            let page: Response = try await read("/api/v1/artist/songs", ["id": id, "limit": 100, "offset": offset], credential)
+            let items = (page.songs?.items ?? []).map(\.model)
+            return .init(items: items, hasMore: page.more ?? false, advance: items.count)
+        }
+    }
     @concurrent func artistPortraitURL(id: Int64, credential: NeteaseCredential?) async throws -> URL? {
         struct Response: Decodable {
             struct Content: Decodable {

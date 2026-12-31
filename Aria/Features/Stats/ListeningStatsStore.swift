@@ -21,11 +21,24 @@ final class ListeningStatsStore {
         var id: String { name }
     }
 
+    struct DayStat: Codable, Equatable, Sendable {
+        var seconds = 0
+        var plays = 0
+    }
+
+    struct DailyPoint: Identifiable, Equatable, Sendable {
+        let date: Date
+        let seconds: Int
+        let plays: Int
+        var id: Date { date }
+    }
+
     private struct State: Codable {
         var totalSeconds = 0
         var totalPlays = 0
         var songs: [String: SongStat] = [:]
         var artists: [String: ArtistStat] = [:]
+        var days: [String: DayStat]?
         var updatedAt = Date.distantPast
     }
 
@@ -61,6 +74,22 @@ final class ListeningStatsStore {
         }
     }
 
+    func dailyPoints(days count: Int, now: Date = .now, calendar: Calendar = .current) -> [DailyPoint] {
+        guard count > 0 else { return [] }
+        let today = calendar.startOfDay(for: now)
+        let history = state.days ?? [:]
+        return Array((0..<count).reversed()).compactMap { offset in
+            guard let date = calendar.date(byAdding: .day, value: -offset, to: today) else { return nil }
+            let stat = history[Self.dayKey(for: date, calendar: calendar)]
+            return DailyPoint(date: date, seconds: stat?.seconds ?? 0, plays: stat?.plays ?? 0)
+        }
+    }
+
+    private static func dayKey(for date: Date, calendar: Calendar) -> String {
+        let parts = calendar.dateComponents([.year, .month, .day], from: date)
+        return String(format: "%04d-%02d-%02d", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0)
+    }
+
     func record(song: LibrarySongItem, playedSeconds: Int, completed: Bool) {
         let seconds = max(0, playedSeconds)
         guard seconds > 0 || completed else { return }
@@ -88,6 +117,15 @@ final class ListeningStatsStore {
             artistStat.seconds += seconds
             state.artists[artistName] = artistStat
         }
+        let calendar = Calendar.current
+        let key = Self.dayKey(for: now, calendar: calendar)
+        var days = state.days ?? [:]
+        var day = days[key] ?? DayStat()
+        day.seconds += seconds
+        if countsAsPlay { day.plays += 1 }
+        days[key] = day
+        state.days = days
+
         state.updatedAt = now
         persist()
     }

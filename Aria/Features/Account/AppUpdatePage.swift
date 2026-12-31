@@ -1,3 +1,4 @@
+import FrontAMCore
 import SwiftUI
 import UIKit
 
@@ -184,14 +185,17 @@ struct AppUpdatePage: View {
                 copySourceURL()
             } label: {
                 HStack {
-                    Label("复制 SideStore 源地址", systemImage: "doc.on.doc")
+                    Label("复制 SideStore 源地址", systemImage: copiedSourceURL ? "checkmark" : "doc.on.doc")
+                        .contentTransition(.symbolEffect(.replace))
                     Spacer()
                     if copiedSourceURL {
                         Text("已复制")
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
+                            .transition(.opacity.combined(with: .move(edge: .top)))
                     }
                 }
+                .animation(.snappy(duration: 0.22), value: copiedSourceURL)
             }
             .accessibilityIdentifier("update.copySourceURL")
 
@@ -240,10 +244,11 @@ struct AppUpdatePage: View {
 
     private func copySourceURL() {
         UIPasteboard.general.string = AppReleaseEndpoints.sideStoreSourceURL.absoluteString
-        copiedSourceURL = true
+        LibraryHaptics.success()
+        withAnimation(.snappy(duration: 0.22)) { copiedSourceURL = true }
         Task {
             try? await Task.sleep(for: .seconds(2))
-            copiedSourceURL = false
+            withAnimation(.snappy(duration: 0.22)) { copiedSourceURL = false }
         }
     }
 

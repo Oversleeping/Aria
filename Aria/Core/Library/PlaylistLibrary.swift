@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 @MainActor @Observable
 final class PlaylistLibrary {
@@ -241,7 +242,7 @@ final class PlaylistLibrary {
                             let image = Image(uiImage: uiImage)
                             restoredArtwork[item.id] = (image, data)
                             artwork = .image(image)
-                        } else { artwork = item.isSystem ? .favorites : .playlist }
+                        } else { artwork = item.isSystem ? FavoritesCoverArtwork.artwork : .playlist }
                         return LibraryPlaylistItem(id: item.id, title: item.title, artwork: artwork,
                             description: item.description, showsOnProfile: item.showsOnProfile,
                             isFavorite: item.isFavorite, isPinned: item.isPinned, isSystem: item.isSystem,
@@ -682,7 +683,24 @@ extension PlaylistLibrary {
 
     func resetPlaylistArtwork(_ id: String) {
         guard let index = indexOfPlaylist(id), !playlists[index].isReadOnly else { return }
-        playlists[index].artwork = playlists[index].isSystem ? .favorites : .playlist
+        playlists[index].artwork = playlists[index].isSystem ? FavoritesCoverArtwork.artwork : .playlist
         persist()
     }
+}
+
+/// 喜爱歌曲的默认封面图，以本地文件形式提供，避免被当成用户自定义封面持久化。
+enum FavoritesCoverArtwork {
+    static let fileURL: URL = {
+        let directory = URL.applicationSupportDirectory.appending(path: "DefaultArtwork", directoryHint: .isDirectory)
+        let url = directory.appending(path: "favorites-cover.png", directoryHint: .notDirectory)
+        if !FileManager.default.fileExists(atPath: url.path),
+           let image = UIImage(named: "FavoritesCover"),
+           let data = image.pngData() {
+            try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+            try? data.write(to: url, options: .atomic)
+        }
+        return url
+    }()
+
+    static var artwork: Artwork { .file(fileURL) }
 }

@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FF8D6B"/>
+      <stop offset="0.42" stop-color="#F2557C"/>
+      <stop offset="0.78" stop-color="#B83C9B"/>
+      <stop offset="1" stop-color="#5B2B88"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.78" cy="0.16" r="0.62">
+      <stop offset="0" stop-color="#FFE6C7" stop-opacity="0.85"/>
+      <stop offset="0.45" stop-color="#FFB38A" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#FF8D6B" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="lowGlow" cx="0.12" cy="0.9" r="0.6">
+      <stop offset="0" stop-color="#3E166A" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#3E166A" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="silk1" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.48"/>
+      <stop offset="1" stop-color="#FFD3E2" stop-opacity="0.04"/>
+    </linearGradient>
+    <linearGradient id="silk2" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#FFE1B8" stop-opacity="0.5"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0.02"/>
+    </linearGradient>
+    <radialGradient id="disc" cx="0.36" cy="0.28" r="0.85">
+      <stop offset="0" stop-color="#4A344F"/>
+      <stop offset="0.4" stop-color="#241A2E"/>
+      <stop offset="1" stop-color="#120C19"/>
+    </radialGradient>
+    <linearGradient id="sheen" x1="0.1" y1="0" x2="0.9" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.32"/>
+      <stop offset="0.35" stop-color="#FFFFFF" stop-opacity="0.04"/>
+      <stop offset="0.7" stop-color="#FFB7CE" stop-opacity="0.16"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0.02"/>
+    </linearGradient>
+    <radialGradient id="label" cx="0.35" cy="0.3" r="0.8">
+      <stop offset="0" stop-color="#FFD8A8"/>
+      <stop offset="0.38" stop-color="#FF9B72"/>
+      <stop offset="0.75" stop-color="#F25A7E"/>
+      <stop offset="1" stop-color="#C43E92"/>
+    </radialGradient>
+    <linearGradient id="ribbon" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#FFEBDD" stop-opacity="0.05"/>
+      <stop offset="0.5" stop-color="#FFFFFF" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#FFD0E0" stop-opacity="0.05"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+  <rect width="1024" height="1024" fill="url(#glow)"/>
+  <rect width="1024" height="1024" fill="url(#lowGlow)"/>
+
+  <!-- flowing silk waves -->
+  <path d="M-80,250 C180,120 360,420 620,340 C820,278 930,140 1110,230 L1110,420 C930,320 800,470 590,516 C330,574 160,330 -80,470 Z" fill="url(#silk1)"/>
+  <path d="M-60,700 C170,590 330,780 560,700 C790,620 870,500 1100,590 L1100,760 C880,660 760,790 540,842 C320,894 140,760 -60,880 Z" fill="url(#silk2)"/>
+  <path d="M120,-40 C300,120 560,40 760,-30 L940,80 C720,180 460,250 210,150 Z" fill="url(#ribbon)" opacity="0.55"/>
+
+  <!-- faint outer halo -->
+  <circle cx="512" cy="512" r="372" fill="#1B1026" opacity="0.16"/>
+
+  <!-- vinyl record -->
+  <circle cx="512" cy="512" r="318" fill="url(#disc)"/>
+  <circle cx="512" cy="512" r="318" fill="none" stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="2"/>
+  <circle cx="512" cy="512" r="286" fill="none" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="1.5"/>
+  <circle cx="512" cy="512" r="256" fill="none" stroke="#FFFFFF" stroke-opacity="0.07" stroke-width="1.5"/>
+  <circle cx="512" cy="512" r="226" fill="none" stroke="#FFFFFF" stroke-opacity="0.06" stroke-width="1.5"/>
+  <circle cx="512" cy="512" r="196" fill="none" stroke="#FFFFFF" stroke-opacity="0.05" stroke-width="1.5"/>
+  <circle cx="512" cy="512" r="166" fill="none" stroke="#FFFFFF" stroke-opacity="0.05" stroke-width="1.5"/>
+
+  <!-- reflective sheen on the disc -->
+  <path d="M512,194 A318,318 0 0,1 812,596 C760,430 640,300 444,232 A318,318 0 0,1 512,194 Z" fill="url(#sheen)" opacity="0.5"/>
+  <path d="M270,690 A318,318 0 0,0 760,780 C620,742 470,672 370,548 A318,318 0 0,0 270,690 Z" fill="url(#sheen)" opacity="0.28"/>
+
+  <!-- label -->
+  <circle cx="512" cy="512" r="112" fill="url(#label)"/>
+  <circle cx="512" cy="512" r="112" fill="none" stroke="#FFF4E4" stroke-opacity="0.65" stroke-width="2.5"/>
+  <circle cx="512" cy="512" r="86" fill="none" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="1.5"/>
+  <!-- sparkle instead of a heart -->
+  <path d="M512,452 C520,490 534,504 572,512 C534,520 520,534 512,572 C504,534 490,520 452,512 C490,504 504,490 512,452 Z" fill="#FFF8EC" opacity="0.95"/>
+  <circle cx="512" cy="512" r="13" fill="#FFF8EC" opacity="0.96"/>
+
+  <!-- highlight glints -->
+  <ellipse cx="352" cy="292" rx="118" ry="40" transform="rotate(-38 352 292)" fill="#FFFFFF" opacity="0.16"/>
+  <circle cx="806" cy="240" r="8" fill="#FFF6E8" opacity="0.9"/>
+  <circle cx="852" cy="306" r="4" fill="#FFF6E8" opacity="0.7"/>
+  <circle cx="188" cy="208" r="5" fill="#FFF6E8" opacity="0.6"/>
+</svg>

@@ -1057,7 +1057,7 @@
 			mainGroup = A8A1ABB386043F85335C45DF;
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
-				E8932796C91169CFA448B15D /* XCRemoteSwiftPackageReference "FrontAM" */,
+				E8932796C91169CFA448B15D /* XCLocalSwiftPackageReference "Packages/FrontAM" */,
 				797891A82BF5953CEAEFC9F0 /* XCRemoteSwiftPackageReference "LNSwiftUIUtils" */,
 				C5CE448835BE28DD3F37043E /* XCRemoteSwiftPackageReference "LNSystemMarqueeLabel" */,
 				8D9A4375DBF2233ECDA3CB37 /* XCRemoteSwiftPackageReference "Nuke" */,
@@ -1534,6 +1534,10 @@
 			isa = XCLocalSwiftPackageReference;
 			relativePath = Packages/FFmpegAudio;
 		};
+		E8932796C91169CFA448B15D /* XCLocalSwiftPackageReference "Packages/FrontAM" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/FrontAM;
+		};
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCRemoteSwiftPackageReference section */
@@ -1561,20 +1565,12 @@
 				version = 0.1.2;
 			};
 		};
-		E8932796C91169CFA448B15D /* XCRemoteSwiftPackageReference "FrontAM" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/Fab1e2000/FrontAM.git";
-			requirement = {
-				kind = upToNextMajorVersion;
-				minimumVersion = 0.4.4;
-			};
-		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
 		1D206C4D8AA56B0246E5A62B /* FrontAMPages */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = E8932796C91169CFA448B15D /* XCRemoteSwiftPackageReference "FrontAM" */;
+			package = E8932796C91169CFA448B15D /* XCLocalSwiftPackageReference "Packages/FrontAM" */;
 			productName = FrontAMPages;
 		};
 		1FBB5B87A745070998CC9B39 /* AudioTagBridge */ = {
@@ -1583,12 +1579,12 @@
 		};
 		5F8DDBF0E9912E28D4B63652 /* FrontAMPopup */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = E8932796C91169CFA448B15D /* XCRemoteSwiftPackageReference "FrontAM" */;
+			package = E8932796C91169CFA448B15D /* XCLocalSwiftPackageReference "Packages/FrontAM" */;
 			productName = FrontAMPopup;
 		};
 		88870685A9B20726187F6407 /* FrontAMCore */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = E8932796C91169CFA448B15D /* XCRemoteSwiftPackageReference "FrontAM" */;
+			package = E8932796C91169CFA448B15D /* XCLocalSwiftPackageReference "Packages/FrontAM" */;
 			productName = FrontAMCore;
 		};
 		8E04D2CB1D6F47D98AA1A6B4 /* Nuke */ = {
@@ -1602,12 +1598,12 @@
 		};
 		D9490D93BF54E20916E9AE76 /* FrontAMNavigation */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = E8932796C91169CFA448B15D /* XCRemoteSwiftPackageReference "FrontAM" */;
+			package = E8932796C91169CFA448B15D /* XCLocalSwiftPackageReference "Packages/FrontAM" */;
 			productName = FrontAMNavigation;
 		};
 		EB771828061D34648DB7147A /* FrontAMPlayer */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = E8932796C91169CFA448B15D /* XCRemoteSwiftPackageReference "FrontAM" */;
+			package = E8932796C91169CFA448B15D /* XCLocalSwiftPackageReference "Packages/FrontAM" */;
 			productName = FrontAMPlayer;
 		};
 /* End XCSwiftPackageProductDependency section */

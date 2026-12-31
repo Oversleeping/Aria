@@ -441,8 +441,11 @@ extension HomeMusicIntegration {
                     let radarTheme: RadarPlaylistTheme? = action == .privateRadar
                         ? (RadarPlaylistTheme.match(title: playlist.title, creator: playlist.creator, category: .radarPlaylists) ?? .privateRadar)
                         : RadarPlaylistTheme.match(title: playlist.title, creator: playlist.creator, category: home.officialPlaylistCategory(id: playlist.id))
-                    let previewArtwork = radarTheme.map(RadarPlaylistArtworkStore.cardArtwork(for:))
-                        ?? (self.model.quickActions.first(where: { $0.action == action })?.artwork ?? self.artwork(playlist.artworkURL))
+                    let remoteArtwork = playlist.artworkURL.map { self.artwork($0) }
+                        ?? self.model.quickActions.first(where: { $0.action == action })?.artwork
+                    let previewArtwork = remoteArtwork
+                        ?? radarTheme.map(RadarPlaylistArtworkStore.cardArtwork(for:))
+                        ?? self.artwork(nil)
                     let previewBackdrop: AlbumArtworkBackdrop? = radarTheme?.detailBackdrop
                     let preview = LibraryNavigationPreview(route: .playlist("home:playlist:\(playlist.id)"), ownerID: userID.map(String.init),
                         title: NeteasePlaylistTitle.display(playlist.title, creator: playlist.creator, category: action == .privateRadar ? .radarPlaylists : home.officialPlaylistCategory(id: playlist.id)),

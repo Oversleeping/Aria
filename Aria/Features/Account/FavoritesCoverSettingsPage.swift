@@ -7,7 +7,7 @@ struct FavoritesCoverSettingsPage: View {
     private let library = AppContainer.shared.playlistLibrary
     @State private var selection = PlaylistCoverSelection()
 
-    private var artwork: Artwork { library.playlist("favorites")?.artwork ?? .favorites }
+    private var artwork: Artwork { library.playlist("favorites")?.artwork ?? FavoritesCoverArtwork.artwork }
     private var hasCustomCover: Bool {
         if case .image = artwork { return true }
         return false
@@ -35,7 +35,7 @@ struct FavoritesCoverSettingsPage: View {
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 8)
             } footer: {
-                Text("从相册、文件或相机选择图片作为「喜爱歌曲」的封面；恢复默认后显示星标。")
+                Text("从相册、文件或相机选择图片作为「喜爱歌曲」的封面；恢复默认后显示内置封面。")
             }
 
             Section {

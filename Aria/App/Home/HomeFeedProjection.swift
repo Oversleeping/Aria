@@ -348,9 +348,13 @@ extension HomeMusicIntegration {
                         let title = NeteasePlaylistTitle.display(resource.title, creator: creator, category: category)
                         let radarTheme = RadarPlaylistTheme.match(title: resource.title, creator: creator, category: category)
                             ?? cached.flatMap { RadarPlaylistTheme.match(title: $0.playlist.title, creator: creator, category: category) }
-                        let cover = radarTheme.map(RadarPlaylistArtworkStore.cardArtwork(for:))
-                            ?? playlistArtwork?(id, resource.artworkURL)
-                            ?? artwork(resource.artworkURL)
+                        let coverURL = cached?.playlist.artworkURL ?? resource.artworkURL
+                        let cover: Artwork
+                        if coverURL != nil {
+                            cover = playlistArtwork?(id, coverURL) ?? artwork(coverURL)
+                        } else {
+                            cover = radarTheme.map(RadarPlaylistArtworkStore.cardArtwork(for:)) ?? artwork(nil)
+                        }
                         return .init(
                             id: resource.id,
                             title: title,
@@ -541,8 +545,13 @@ extension HomeMusicIntegration {
         let cleanTitle = NeteasePlaylistTitle.display(resource.title, creator: creator, category: category)
         let radar = RadarPlaylistTheme.match(title: resource.title, creator: creator, category: category)
         let remote = home.cachedDetail(id: playlistID)?.playlist.artworkURL ?? resource.artworkURL
-        let cover = radar.map(RadarPlaylistArtworkStore.cardArtwork(for:))
-            ?? feedPlaylistArtwork(id: playlistID, fallback: resource.artworkURL, home: home)
+        let cover: Artwork
+        if remote != nil {
+            cover = feedPlaylistArtwork(id: playlistID, fallback: resource.artworkURL, home: home)
+        } else {
+            cover = radar.map(RadarPlaylistArtworkStore.cardArtwork(for:))
+                ?? feedPlaylistArtwork(id: playlistID, fallback: resource.artworkURL, home: home)
+        }
         let cleanCreator = NeteaseBrandText.display(creator)
         let subtitle: String
         if let radar {

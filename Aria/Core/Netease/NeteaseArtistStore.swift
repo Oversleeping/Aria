@@ -4,7 +4,7 @@ import Observation
 @MainActor @Observable
 final class NeteaseArtistStore {
     enum Change {
-        case reset, artist(Int64), album(Int64), song(Int64)
+        case reset, artist(Int64), artistSongs(Int64), album(Int64), song(Int64)
         case subscribedArtists(Set<Int64>), subscribedAlbums(Set<Int64>), error(String)
     }
 
@@ -15,6 +15,7 @@ final class NeteaseArtistStore {
     }
     private(set) var userID: Int64?
     private(set) var details: [Int64: NeteaseArtistDetail] = [:]
+    private(set) var artistSongs: [Int64: [NeteaseMusicSong]] = [:]
     private(set) var releases: [Int64: [NeteaseArtistAlbum]] = [:]
     private(set) var similar: [Int64: [NeteaseArtistReference]] = [:]
     private(set) var albums: [Int64: NeteaseArtistAlbumDetail] = [:]
@@ -88,6 +89,9 @@ final class NeteaseArtistStore {
     @ObservationIgnored private var portraitMetadataBackoffStep = 0
     @ObservationIgnored private var restoringPages: [String: Task<Void, Never>] = [:]
     @ObservationIgnored private var restoredPages: Set<String> = []
+    func songs(forArtist id: Int64) -> [NeteaseMusicSong] {
+        artistSongs[id] ?? details[id]?.songs ?? []
+    }
     func cachedSong(_ id: Int64) -> NeteaseMusicSong? { resolvedSongs[id] }
     var cachedSongs: [NeteaseMusicSong] { resolvedSongs.values.sorted { $0.id < $1.id } }
     func restoreCachedSongs(ids: Set<Int64>) async -> [NeteaseMusicSong] {
@@ -190,7 +194,7 @@ final class NeteaseArtistStore {
         for waiters in consumers.values { for waiter in waiters.values { waiter.resume() } }
         tasks.removeAll(); restoringPages.removeAll(); restoredPages.removeAll()
         resolvedSongs = [:]; songSources = [:]; songOwners = [:]; biographies = [:]; refreshedAt = [:]
-        details = [:]; releases = [:]; similar = [:]; albums = [:]; subscribedArtists = []; subscribedAlbums = []; unhydratedSubscribedArtistIDs = []; unhydratedSubscribedAlbumIDs = []; albumAdditions = AlbumLibraryAdditions(); errors = [:]
+        details = [:]; artistSongs = [:]; releases = [:]; similar = [:]; albums = [:]; subscribedArtists = []; subscribedAlbums = []; unhydratedSubscribedArtistIDs = []; unhydratedSubscribedAlbumIDs = []; albumAdditions = AlbumLibraryAdditions(); errors = [:]
         subscriptionWriteVersion = 0; confirmedArtistWrites = [:]; confirmedAlbumWrites = [:]
         publish(.reset)
         await sessionScope.cancelAndDrain(pending).value
@@ -370,6 +374,26 @@ final class NeteaseArtistStore {
             recordKnownPortraits([detail.artist], token: token)
             cacheArtwork([detail.artist.artworkURL].compactMap { $0 } + detail.songs.prefix(NeteaseArtworkPrefetch.artistSongs).compactMap(\.artworkURL), token: token)
             return changed ? .artist(id) : nil
+        }
+    }
+    func loadAllArtistSongs(id: Int64, force: Bool = false) async {
+        guard id > 0 else { return }
+        let requestedSession = revision
+        await restoreArtistPage(id: id)
+        guard requestedSession == revision, !Task.isCancelled else { return }
+        let key = "artistSongs:\(id)"
+        guard force || !fresh(key) else { return }
+        let token = revision, credential = credential
+        await run(key, token: token) { [self] in
+            let value = try await client.artistSongs(id: id, credential: credential)
+            try check(token)
+            let changed = artistSongs[id] != value
+            if changed {
+                artistSongs[id] = value
+                mergeSongs(value, source: key)
+            }
+            cacheArtwork(value.prefix(NeteaseArtworkPrefetch.artistSongs).compactMap(\.artworkURL), token: token)
+            return changed ? .artistSongs(id) : nil
         }
     }
     func loadArtist(id: Int64, force: Bool = false) async {

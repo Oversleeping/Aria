@@ -16,13 +16,13 @@ extension HomeMusicIntegration {
             let playlistMatches = detail.displayArtworkURL(ownerID: home.userID, isChart: isChart).map { urls?.contains($0) != false } == true
             let songMatches = detail.songs.contains { $0.artworkURL.map { urls?.contains($0) != false } == true }
             guard playlistMatches || songMatches else { continue }
-            if let radar = RadarPlaylistTheme.match(title: detail.playlist.title, creator: detail.playlist.creator, category: home.officialPlaylistCategory(id: number)) {
-                covers[item.id] = RadarPlaylistArtworkStore.cardArtwork(for: radar)
-            } else if let remote = detail.displayArtworkURL(ownerID: home.userID, isChart: isChart), urls?.contains(remote) != false {
+            if let remote = detail.displayArtworkURL(ownerID: home.userID, isChart: isChart), urls?.contains(remote) != false {
                 if let file = home.cachedArtworkURL(remote: remote) { covers[item.id] = .file(file) }
                 else if urls?.contains(remote) == true {
                     covers[item.id] = .deferred(id: "home:\(home.sessionRevision.uuidString):\(remote.absoluteString)", placeholder: .playlist)
                 }
+            } else if let radar = RadarPlaylistTheme.match(title: detail.playlist.title, creator: detail.playlist.creator, category: home.officialPlaylistCategory(id: number)) {
+                covers[item.id] = RadarPlaylistArtworkStore.cardArtwork(for: radar)
             }
             let current = Dictionary(library.songs(in: item.id).map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
             for value in detail.songs {

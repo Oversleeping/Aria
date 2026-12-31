@@ -36,8 +36,12 @@ extension HomeMusicIntegration {
         let resolvedCoverURL = detail.displayArtworkURL(ownerID: account.home?.userID, isChart: isChart)
             ?? (isChart ? account.home?.chartFirstSongArtworkURL(id: detail.playlist.id, detail: detail) : nil)
         let matchedRadar = radarTheme(for: detail.playlist.id, title: detail.playlist.title, creator: detail.playlist.creator, category: category)
-        let cover = matchedRadar.map(RadarPlaylistArtworkStore.cardArtwork(for:))
-            ?? artwork(resolvedCoverURL)
+        let cover: Artwork
+        if let resolvedCoverURL {
+            cover = artwork(resolvedCoverURL)
+        } else {
+            cover = matchedRadar.map(RadarPlaylistArtworkStore.cardArtwork(for:)) ?? artwork(nil)
+        }
         let rawDisplayTitle = NeteasePlaylistTitle.display(detail.playlist.title, creator: detail.playlist.creator, category: category)
         let title: String
         if let matchedRadar, !rawDisplayTitle.contains("雷达") {
@@ -209,33 +213,20 @@ extension HomeMusicIntegration {
         collection.playNext = { [weak self] _ in self?.withCollectionSongs(id) { [weak self] in self?.player.insertNext($0); container.toasts.show(.playingNext) } }
         collection.playLater = { [weak self] _ in self?.withCollectionSongs(id) { [weak self] in self?.player.appendLater($0); container.toasts.show(.addedToQueue) } }
         let featuredByline: String? = if case .daily = routeIdentity { profileByline } else { nil }
-        let fallbackRadarTheme: RadarPlaylistTheme?
-        let fallbackRadarCreator: String?
-        let fallbackRadarUpdateFrequency: String?
         let fallbackMemoryDescriptor: NeteaseMemoryPlaylist.Descriptor?
-        if case .homePlaylist(let number) = routeIdentity {
-            let cached = account.home?.cachedDetail(id: number)
-            fallbackRadarTheme = radarTheme(for: number)
-            fallbackRadarCreator = cached?.playlist.creator
-            fallbackRadarUpdateFrequency = cached?.playlist.updateFrequency
-            if fallbackRadarTheme == nil, let home = account.home {
-                let memoryResource = home.memoryResource(id: number)
-                fallbackMemoryDescriptor = NeteaseMemoryPlaylist.parseDescriptor(
-                    rawTitle: cached?.playlist.title ?? memoryResource?.title ?? "",
-                    creator: cached?.playlist.creator ?? "",
-                    blockCode: memoryResource != nil ? NeteaseMemoryPlaylist.blockCode : nil,
-                    meta: memoryResource?.memoryMeta,
-                    description: cached?.playlist.description,
-                    updateFrequency: cached?.playlist.updateFrequency,
-                    artistsFallback: home.memoryArtistNames(playlistID: number)
-                )
-            } else {
-                fallbackMemoryDescriptor = nil
-            }
+        if case .homePlaylist(let number) = routeIdentity, let home = account.home {
+            let cached = home.cachedDetail(id: number)
+            let memoryResource = home.memoryResource(id: number)
+            fallbackMemoryDescriptor = NeteaseMemoryPlaylist.parseDescriptor(
+                rawTitle: cached?.playlist.title ?? memoryResource?.title ?? "",
+                creator: cached?.playlist.creator ?? "",
+                blockCode: memoryResource != nil ? NeteaseMemoryPlaylist.blockCode : nil,
+                meta: memoryResource?.memoryMeta,
+                description: cached?.playlist.description,
+                updateFrequency: cached?.playlist.updateFrequency,
+                artistsFallback: home.memoryArtistNames(playlistID: number)
+            )
         } else {
-            fallbackRadarTheme = nil
-            fallbackRadarCreator = nil
-            fallbackRadarUpdateFrequency = nil
             fallbackMemoryDescriptor = nil
         }
         let isDaily = if case .daily = routeIdentity { true } else { false }
@@ -257,11 +248,7 @@ extension HomeMusicIntegration {
         return AnyView(RadarPlaylistDetailScope(
             playlistID: id,
             library: detailLibrary,
-            fallbackTheme: fallbackRadarTheme,
             fallbackMemory: fallbackMemoryDescriptor,
-            nickname: account.profile?.nickname,
-            fallbackCreator: fallbackRadarCreator,
-            fallbackUpdateFrequency: fallbackRadarUpdateFrequency,
             disabled: isDaily
         ) {
             HomeCollectionDetailView(playlistID: id, library: self.detailLibrary, actions: actions, loadsOnlineDetailOnAppearance: false)

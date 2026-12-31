@@ -493,7 +493,6 @@ extension AppContainer {
             RadarPlaylistDetailScope(
                 playlistID: id,
                 library: playlistLibrary,
-                fallbackTheme: nil,
                 disabled: false
             ) {
                 PlaylistDetailView(playlistID: id, library: self.playlistLibrary, songs: [],
@@ -538,7 +537,6 @@ extension AppContainer {
                 RadarPlaylistDetailScope(
                     playlistID: id,
                     library: playlistLibrary,
-                    fallbackTheme: nil,
                     disabled: false
                 ) {
                     PlaylistDetailView(playlistID: id, library: self.playlistLibrary, songs: [], availableSongs: { self.allSongs },

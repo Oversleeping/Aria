@@ -40,9 +40,7 @@ struct AppShell<Library: View>: View {
     @Environment(\.searchMusicIntegration) private var search
     @Environment(NeteaseAccount.self) private var account
     @AppStorage(AppDefaultsKey.immersiveModeEnabled) private var immersiveModeEnabled = false
-    @AppStorage(AppDefaultsKey.albumPageStyle) private var albumPageStyleRaw = AlbumPageStyle.standard.rawValue
     private var detailNavigation: LibraryDetailNavigation { tabNavigations.navigation(for: .library) }
-    private var albumPageStyle: AlbumPageStyle { AlbumPageStyle(rawValue: albumPageStyleRaw) ?? .standard }
     private var playlistTabItems: [AppTabPlaylist] {
         playlistLibrary.playlists.compactMap { item in
             guard !item.isSystem, !item.isDownloadedSnapshot, !item.id.isEmpty, !item.id.contains(",") else { return nil }
@@ -147,7 +145,6 @@ struct AppShell<Library: View>: View {
             .environment(playlistLibrary)
             .environment(\.libraryToastCenter, toasts)
             .environment(\.immersiveCollectionDetailEnabled, immersiveModeEnabled)
-            .environment(\.albumPageStyle, albumPageStyle)
             .environment(\.browsingChromeHiddenAction, BrowsingChromeHiddenAction { hidden in
                 browsingChrome.setHidden(hidden)
             })
@@ -335,4 +332,23 @@ private final class PlayerActionsCache {
         cachedHasAudioQuality = hasAudioQuality
         return actions
     }
+}
+
+/// 由内容滚动驱动顶栏/标签栏显隐的动作。
+struct BrowsingChromeHiddenAction {
+    private let action: (Bool) -> Void
+
+    init(_ action: @escaping (Bool) -> Void) {
+        self.action = action
+    }
+
+    func callAsFunction(_ hidden: Bool) {
+        action(hidden)
+    }
+
+    static var noop: BrowsingChromeHiddenAction { BrowsingChromeHiddenAction { _ in } }
+}
+
+extension EnvironmentValues {
+    @Entry var browsingChromeHiddenAction: BrowsingChromeHiddenAction = .noop
 }

@@ -763,7 +763,12 @@ final class OnlineLibraryIntegration {
                 let resolvedCoverURL = isChart
                     ? (music.loadedPlaylistCover(id: value.id) ?? account.home?.chartFirstSongArtworkURL(id: value.id))
                     : value.artworkURL
-                let cover = radarCover ?? artwork(resolvedCoverURL, music: music, placeholder: .playlist, cachedCovers: cachedCovers)
+                let cover: Artwork
+                if resolvedCoverURL != nil {
+                    cover = artwork(resolvedCoverURL, music: music, placeholder: .playlist, cachedCovers: cachedCovers)
+                } else {
+                    cover = radarCover ?? artwork(nil, music: music, placeholder: .playlist, cachedCovers: cachedCovers)
+                }
                 let title = isOwnPlaylist ? value.title : NeteasePlaylistTitle.display(value.title, creator: value.creator, category: category)
                 let creatorSubtitle = isOwnPlaylist ? value.creator : NeteaseBrandText.display(value.creator)
                 var item = LibraryPlaylistItem(id: PlaylistRouteIdentity.accountID(owner: owner, playlistID: value.id), title: title,

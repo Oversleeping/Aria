@@ -190,7 +190,7 @@ import Observation
                 for id in store.details.keys { rebuild("artist:\(id)", updateSongs: true, publishSongs: false) }
                 for id in store.albums.keys { rebuild("album:\(id)", updateSongs: true, publishSongs: false) }
                 publishSongs(preferAsync: true)
-            case .artist(let id): rebuild("artist:\(id)", updateSongs: true)
+            case .artist(let id), .artistSongs(let id): rebuild("artist:\(id)", updateSongs: true)
             case .album(let id): rebuild("album:\(id)", updateSongs: true)
             case .song(let id):
                 if let value = store.cachedSong(id) { independentSongIDs.insert(id); updateSongs([value]); publishSongs() }
@@ -300,7 +300,7 @@ import Observation
         } else {
             state.artist = makeArtistDetail(id)
             state.error = store.errors["artist:\(id)"]
-            values = store.details[id]?.songs ?? []
+            values = store.songs(forArtist: id)
             if let url = store.details[id]?.artist.artworkURL { urls.insert(url) }
             artistIDs.insert(id)
             for value in store.releases[id] ?? [] {
@@ -407,7 +407,8 @@ import Observation
         let albums = releases.filter { !Self.isSingleOrEPRelease($0.type) }
         var latest = releases.first.map(albumItem)
         if let first = releases.first { latest?.subtitle = "\(first.trackCount) 首歌曲" }
-        var detail = ArtistDetail(name: value.artist.name, artwork: artwork(value.artist.artworkURL), isFavorite: subscribedArtistIDs.contains(id), albums: albums.map(releaseItem), id: "catalog:artist:\(id)", biography: value.biography, songs: value.songs.map(songItem), singles: singles.map(releaseItem), similar: (store?.similar[id] ?? []).map(artistItem), latest: latest, latestCaption: Self.albumReleaseDateText(releases.first?.publishTime), shareURL: value.artist.shareURL)
+        let allSongs = store?.songs(forArtist: id) ?? value.songs
+        var detail = ArtistDetail(name: value.artist.name, artwork: artwork(value.artist.artworkURL), isFavorite: subscribedArtistIDs.contains(id), albums: albums.map(releaseItem), id: "catalog:artist:\(id)", biography: value.biography, songs: allSongs.map(songItem), singles: singles.map(releaseItem), similar: (store?.similar[id] ?? []).map(artistItem), latest: latest, latestCaption: Self.albumReleaseDateText(releases.first?.publishTime), shareURL: value.artist.shareURL)
         for part in NeteaseArtistStore.ArtistDetailPart.allCases where owner != nil || part != .similar {
             let key = part.key(for: id)
             detail.errors[key] = store?.errors[key]
@@ -459,11 +460,18 @@ import Observation
         return AnyView(ArtistCatalogDestination(route: route, integration: self))
     }
     func load(_ route: LibraryRoute) async {
-        guard store?.userID == owner, let id = Self.number(route) else { return }
-        switch route { case .album:
-            await store?.loadAlbum(id: id)
+        guard let store, store.userID == owner, let id = Self.number(route) else { return }
+        switch route {
+        case .album:
+            await store.loadAlbum(id: id)
             prepareBackdrop(id)
-        default: await store?.loadArtist(id: id) }
+        case .artistSection(_, .songs):
+            async let detail: Void = store.loadArtist(id: id)
+            async let songs: Void = store.loadAllArtistSongs(id: id)
+            _ = await (detail, songs)
+        default:
+            await store.loadArtist(id: id)
+        }
     }
     func retryArtistDetail(_ route: LibraryRoute, key: String) async {
         guard let store, store.isReady, store.userID == owner, let id = Self.number(route),

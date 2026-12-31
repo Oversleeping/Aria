@@ -15,9 +15,6 @@ extension FrontAMNavigationStack where Route == LibraryRoute, Preview == Library
                 return (initial?.title ?? "", initial?.mode == .large ? .always : .never, route.isArtist ? .dark : nil)
             },
             preparePage: { page, preview, environment in
-                if environment.albumPageStyle == .coverFlow, page.route?.isAlbumGrid == true {
-                    page.chrome.setImmersive(true)
-                }
                 if page.route?.isArtist == true {
                     page.view.backgroundColor = .black
                 } else if let preview, preview.route == page.route,

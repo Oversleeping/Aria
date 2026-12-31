@@ -1,3 +1,4 @@
+import FrontAMCore
 import FrontAMPages
 import SwiftUI
 
@@ -194,6 +195,7 @@ struct HomeCardsSettingsPage: View {
         var shown = all.filter { !hidden.contains($0.id) }
         let hiddenItems = all.filter { hidden.contains($0.id) }
         shown.move(fromOffsets: source, toOffset: destination)
+        LibraryHaptics.lightImpact()
         storedOrderRaw = HomeHeroCustomization.encode((shown + hiddenItems).map(\.id))
     }
 

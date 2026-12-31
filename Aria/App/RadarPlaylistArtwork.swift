@@ -444,72 +444,16 @@ private struct RadarDetailHeroArtwork: View {
 struct RadarPlaylistDetailScope<Content: View>: View {
     let playlistID: String
     let library: PlaylistLibrary
-    let fallbackTheme: RadarPlaylistTheme?
     var fallbackMemory: NeteaseMemoryPlaylist.Descriptor? = nil
-    var nickname: String? = nil
-    var fallbackCreator: String? = nil
-    var fallbackUpdateFrequency: String? = nil
     let disabled: Bool
     @ViewBuilder let content: () -> Content
-    @Environment(NeteaseAccount.self) private var account: NeteaseAccount?
 
     var body: some View {
-        let routeIdentity = PlaylistRouteIdentity(playlistID)
-        let playlistNumber = routeIdentity.onlinePlaylistNumber
-        let cachedHomePlaylist = playlistNumber.flatMap { account?.home?.cachedDetail(id: $0)?.playlist }
-        let musicPlaylist = playlistNumber.flatMap { number in
-            account?.music?.playlists.first { $0.id == number }
-        }
-        let item = library.playlist(playlistID)
-        let resolvedTheme: RadarPlaylistTheme? = {
-            guard !disabled else { return nil }
-            let resolvedCategory = playlistNumber.flatMap {
-                account?.home?.officialPlaylistCategory(id: $0)
-            }
-            if let item,
-               let matched = RadarPlaylistTheme.match(title: item.title, creator: item.subtitle ?? "", category: resolvedCategory) {
-                if matched == .genericRadar, let fallbackTheme, fallbackTheme != .genericRadar {
-                    return fallbackTheme
-                }
-                return matched
-            }
-            return fallbackTheme
-        }()
-        let itemSubtitle: String? = (!routeIdentity.isHomeRoute || library.hasReceivedPlaylistDetail(for: playlistID))
-            ? item?.subtitle
-            : nil
-        let resolvedCreator: String? = [
-            cachedHomePlaylist?.creator,
-            musicPlaylist?.creator,
-            itemSubtitle,
-            fallbackCreator
-        ].compactMap { value in
-            let trimmed = value?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-            return trimmed.isEmpty ? nil : trimmed
-        }.first
-        let resolvedUpdateFrequency: String? = [
-            cachedHomePlaylist?.updateFrequency,
-            musicPlaylist?.updateFrequency,
-            fallbackUpdateFrequency
-        ].compactMap { value in
-            let trimmed = value?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-            return trimmed.isEmpty ? nil : trimmed
-        }.first
-        let resolvedNickname = nickname ?? account?.profile?.nickname
-        let radarStyle = resolvedTheme.map {
-            RadarPlaylistArtworkStore.detailStyle(
-                for: $0,
-                nickname: resolvedNickname,
-                creator: resolvedCreator,
-                updateFrequency: resolvedUpdateFrequency
-            )
-        }
         MemoryPlaylistDetailScope(
             playlistID: playlistID,
             library: library,
             fallbackDescriptor: fallbackMemory,
             disabled: disabled,
-            overrideStyle: radarStyle,
             content: content
         )
     }

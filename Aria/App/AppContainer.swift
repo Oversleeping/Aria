@@ -20,7 +20,7 @@ final class AppContainer {
     let songLibrary = SongLibrary(songs: [])
     let player = NowPlayingModel(queue: [], currentIndex: 0, isPlaying: false, elapsed: 0)
     let playlistLibrary = PlaylistLibrary(playlists: [
-        LibraryPlaylistItem(id: "favorites", title: "喜爱歌曲", artwork: .favorites,
+        LibraryPlaylistItem(id: "favorites", title: "喜爱歌曲", artwork: FavoritesCoverArtwork.artwork,
                             isFavorite: true, isPinned: true, isSystem: true)
     ])
     let downloads = LibraryDownloads()

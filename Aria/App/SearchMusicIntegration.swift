@@ -329,8 +329,14 @@ final class SearchMusicIntegration {
         let subtitle = resource.kind == .playlist
             ? NeteaseBrandText.display(resource.subtitle)
             : resource.subtitle
+        let displayArtwork: Artwork
+        if resource.kind == .playlist, resource.artworkURL == nil, let radarCover {
+            displayArtwork = radarCover
+        } else {
+            displayArtwork = song?.artwork ?? cover
+        }
         return .init(id: resource.id, kind: kind, title: title, subtitle: subtitle,
-                     artwork: radarCover ?? song?.artwork ?? cover, song: song, route: route)
+                     artwork: displayArtwork, song: song, route: route)
     }
 
     private func existingDisplayedArtwork(forResourceID id: String) -> Artwork? {

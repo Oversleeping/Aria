@@ -3,7 +3,7 @@ import SwiftUI
 import UIKit
 
 enum AccountRoute: Hashable {
-    case settings, login, quality, cache, stats, homeCards, favoritesCover, albumStyle, tabs, developerMessage, checkUpdates
+    case settings, login, quality, cache, stats, homeCards, favoritesCover, tabs, developerMessage, checkUpdates
 }
 
 struct AccountPage: View {
@@ -17,7 +17,6 @@ struct AccountPage: View {
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(PlaylistLibrary.self) private var playlistLibrary: PlaylistLibrary?
     @AppStorage(AppDefaultsKey.immersiveModeEnabled) private var immersiveModeEnabled = false
-    @AppStorage(AppDefaultsKey.albumPageStyle) private var albumPageStyleRaw = AlbumPageStyle.standard.rawValue
     @AppStorage(AppTabOrder.storageKey) private var storedTabOrder = AppTabOrder.defaultRaw
     @AppStorage(AppTabOrder.hiddenKey) private var storedTabHidden: String?
     @State private var path: [AccountRoute]
@@ -100,15 +99,6 @@ struct AccountPage: View {
                     }
                     .accessibilityIdentifier("account.favoritesCover")
 
-                    NavigationLink(value: AccountRoute.albumStyle) {
-                        SettingsRowLabel(
-                            title: "专辑页面样式",
-                            systemImage: "square.grid.3x3",
-                            detail: albumPageStyle.title
-                        )
-                    }
-                    .accessibilityIdentifier("account.albumStyle")
-
                     NavigationLink(value: AccountRoute.tabs) {
                         SettingsRowLabel(
                             title: "标签页",
@@ -187,8 +177,6 @@ struct AccountPage: View {
                     HomeCardsSettingsPage()
                 case .favoritesCover:
                     FavoritesCoverSettingsPage()
-                case .albumStyle:
-                    AlbumStyleSettingsPage()
                 case .tabs:
                     TabOrderPage(defaults: tabOrderDefaults)
                 case .developerMessage:
@@ -241,8 +229,6 @@ struct AccountPage: View {
 
     private var appearanceDescription: String { immersiveModeDescription }
 
-    private var albumPageStyle: AlbumPageStyle { AlbumPageStyle(rawValue: albumPageStyleRaw) ?? .standard }
-
     private var favoritesCoverDetail: String {
         if case .image = AppContainer.shared.playlistLibrary.playlist("favorites")?.artwork { return "自定义" }
         return "默认"
@@ -270,7 +256,6 @@ struct AccountPage: View {
         case .stats: "stats"
         case .homeCards: "home_cards"
         case .favoritesCover: "favorites_cover"
-        case .albumStyle: "album_style"
         case .tabs: "tabs"
         case .developerMessage: "developer_message"
         case .checkUpdates: "check_updates"
@@ -630,9 +615,13 @@ private struct AccountHomeBlocksProbeSheet: View {
                     Button("关闭") { dismiss() }
                 }
                 ToolbarItemGroup(placement: .topBarTrailing) {
-                    Button(copied ? "已复制" : "复制") {
+                    Button {
                         UIPasteboard.general.string = reportText
-                        copied = true
+                        withAnimation(.snappy(duration: 0.22)) { copied = true }
+                        LibraryHaptics.success()
+                    } label: {
+                        Label(copied ? "已复制" : "复制", systemImage: copied ? "checkmark" : "doc.on.doc")
+                            .contentTransition(.symbolEffect(.replace))
                     }
                     .disabled(reportText.isEmpty)
                     Button("刷新", systemImage: "arrow.clockwise") {
@@ -641,6 +630,12 @@ private struct AccountHomeBlocksProbeSheet: View {
                     }
                     .disabled(isLoading)
                 }
+            }
+            .task(id: copied) {
+                guard copied else { return }
+                try? await Task.sleep(for: .seconds(1.6))
+                guard !Task.isCancelled else { return }
+                withAnimation(.snappy(duration: 0.22)) { copied = false }
             }
             .task(id: reloadToken) {
                 guard !Task.isCancelled else { return }
@@ -763,54 +758,6 @@ private struct AccountSettingsPage: View {
     }
 }
 
-private struct AlbumStyleSettingsPage: View {
-    @AppStorage(AppDefaultsKey.albumPageStyle) private var styleRaw = AlbumPageStyle.standard.rawValue
-
-    var body: some View {
-        Form {
-            Section {
-                ForEach(AlbumPageStyle.allCases) { style in
-                    Button {
-                        styleRaw = style.rawValue
-                    } label: {
-                        HStack(alignment: .top, spacing: 12) {
-                            SettingsRowIcon(systemImage: style.systemImage)
-                                .padding(.top, 1)
-                            VStack(alignment: .leading, spacing: 3) {
-                                Text(style.title)
-                                    .foregroundStyle(.primary)
-                                    .font(.body)
-                                Text(style.detail)
-                                    .foregroundStyle(.secondary)
-                                    .font(.footnote)
-                                    .multilineTextAlignment(.leading)
-                            }
-                            Spacer(minLength: 8)
-                            if styleRaw == style.rawValue {
-                                Image(systemName: "checkmark")
-                                    .font(.body.weight(.semibold))
-                                    .foregroundStyle(.tint)
-                                    .accessibilityHidden(true)
-                            }
-                        }
-                        .contentShape(.rect)
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityElement(children: .combine)
-                    .accessibilityAddTraits(styleRaw == style.rawValue ? .isSelected : [])
-                    .accessibilityIdentifier("album-style.\(style.rawValue)")
-                }
-            } header: {
-                Text("专辑页面样式")
-            } footer: {
-                Text("应用于资料库和“已下载”中的专辑页面。\n标准：网格或列表；封面墙：全屏封面墙；封面流：横向立体封面浏览。")
-            }
-        }
-        .navigationTitle("专辑页面样式")
-        .navigationBarTitleDisplayMode(.inline)
-    }
-}
-
 private struct TabOrderPage: View {
     @Environment(PlaylistLibrary.self) private var playlistLibrary
     @AppStorage(AppTabOrder.storageKey) private var storedOrder = AppTabOrder.defaultRaw
@@ -904,6 +851,7 @@ private struct TabOrderPage: View {
         let currentHidden = AppTabOrder.effectiveHidden(order: storedOrder, hidden: storedHidden, playlists: ids)
         var reordered = AppTabOrder.visible(order: storedOrder, hidden: storedHidden, playlists: ids)
         reordered.move(fromOffsets: source, toOffset: destination)
+        LibraryHaptics.lightImpact()
         var iterator = reordered.makeIterator()
         storedOrder = AppTabOrder.raw(currentOrder.map { tab in
             currentHidden.contains(tab) ? tab : (iterator.next() ?? tab)

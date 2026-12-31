@@ -132,7 +132,7 @@ shasum -a 256 -c SHA256SUMS.txt
 
 ## 从源码构建
 
-独立工程 `Aria.xcodeproj` 按 `Package.resolved` 中的提交获取界面包 [FrontAM](https://github.com/Fab1e2000/FrontAM)。若要同时修改界面包，请将 FrontAM 放在相邻的 `../FrontAM` 目录，再打开开发工作区。下列命令在 Aria 根目录执行：
+界面包 [FrontAM](https://github.com/Fab1e2000/FrontAM) 以本地 Swift 包形式放在 `Packages/FrontAM`，`Aria.xcodeproj` 与开发工作区直接引用该目录。下列命令在 Aria 根目录执行：
 
 ```sh
 brew install xcodegen
